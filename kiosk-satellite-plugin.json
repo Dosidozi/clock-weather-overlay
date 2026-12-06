@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "clock-weather-overlay",
   "name": "Clock & Weather Overlay",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.2",
   "entryClass": "me.jxl.kiosk.plugins.clockweather.ClockWeatherPlugin",
@@ -48,7 +48,7 @@
       "default": 66,
       "min": 25,
       "max": 90,
-      "step": 5,
+      "step": 1,
       "unit": "%",
       "group": "Appearance"
     },
