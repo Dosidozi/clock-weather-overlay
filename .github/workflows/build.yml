@@ -1,6 +1,7 @@
 name: Kiosk Satellite plugin build
 
 on:
+  push:
   release:
     types: [published]
   workflow_dispatch:
@@ -58,6 +59,21 @@ jobs:
 
       - name: Validate project metadata and source
         run: python3 source/clock-weather-overlay/tools/validate_project.py
+
+      - name: Commit unpacked project source to the repository
+        if: github.event_name == 'push'
+        run: |
+          cp -a source/clock-weather-overlay/src ./src
+          cp -a source/clock-weather-overlay/tools ./tools
+          cp -a source/clock-weather-overlay/docs ./docs
+          cp source/clock-weather-overlay/.gitignore ./.gitignore
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src tools docs .gitignore
+          if ! git diff --cached --quiet; then
+            git commit -m "Add unpacked plugin source project"
+            git push origin HEAD:main
+          fi
 
       - name: Run official SDK tests
         run: python3 .ks-sdk-template/tools/test.py
