@@ -621,7 +621,15 @@ public final class ClockWeatherPlugin implements KioskPlugin {
                     weatherColumnParams.leftMargin = 0;
                     int separatorColor = withOpacity(
                             parseHexColor(s.separatorColor, Color.WHITE), s.separatorOpacity);
-                    divider.setBackgroundColor(separatorColor);
+                    if ("Accent bar".equals(s.separatorStyle)) {
+                        GradientDrawable accent = new GradientDrawable();
+                        accent.setShape(GradientDrawable.RECTANGLE);
+                        accent.setColor(separatorColor);
+                        accent.setCornerRadius(dp(Math.max(1, s.separatorThicknessDp) / 2f));
+                        divider.setBackground(accent);
+                    } else {
+                        divider.setBackgroundColor(separatorColor);
+                    }
                 }
                 divider.setLayoutParams(dividerLayout);
                 weatherColumn.setLayoutParams(weatherColumnParams);
