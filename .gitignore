@@ -1,0 +1,10 @@
+.sdk-template/
+sdk/
+tools/android_sdk.py
+tools/plugin_manifest.py
+tools/plugin_assets.py
+tools/build.py
+tools/test.py
+dist/
+__pycache__/
+*.pyc
