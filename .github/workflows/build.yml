@@ -34,12 +34,27 @@ jobs:
       - name: Install Android platform and build tools
         run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
 
-      - name: Extract the plugin source project
+      - name: Extract plugin source project
         run: |
           mkdir -p source
           unzip -q clock-weather-overlay-source-v1.0.0.zip -d source
           test -f source/clock-weather-overlay/src/me/jxl/kiosk/plugins/clockweather/ClockWeatherPlugin.java
-          test -f source/clock-weather-overlay/kiosk-satellite-plugin.json
+
+      - name: Fix numeric setting increments in build manifest
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("source/clock-weather-overlay/kiosk-satellite-plugin.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          settings = {item["key"]: item for item in manifest.get("settings", [])}
+          opacity = settings.get("backgroundOpacity")
+          if opacity is None:
+              raise SystemExit("Missing backgroundOpacity setting")
+          opacity["step"] = 1
+          path.write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+          PY
 
       - name: Validate project metadata and source
         run: python3 source/clock-weather-overlay/tools/validate_project.py
@@ -54,7 +69,7 @@ jobs:
         run: |
           VERSION="${RELEASE_TAG#v}"
           if [ "$EVENT_NAME" != "release" ]; then
-            VERSION="1.0.0"
+            VERSION="1.0.1"
           fi
           python3 .ks-sdk-template/tools/build.py source/clock-weather-overlay --android-platform 35 --version "$VERSION"
 
@@ -75,8 +90,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release upload "$RELEASE_TAG" \
-            source/clock-weather-overlay/dist/kiosk-satellite-plugin.json \
-            source/clock-weather-overlay/dist/clock-weather-overlay-*.zip \
-            source/clock-weather-overlay/dist/clock-weather-overlay-*.zip.sha256 \
+          gh release upload "$RELEASE_TAG" \\
+            source/clock-weather-overlay/dist/kiosk-satellite-plugin.json \\
+            source/clock-weather-overlay/dist/clock-weather-overlay-*.zip \\
+            source/clock-weather-overlay/dist/clock-weather-overlay-*.zip.sha256 \\
             --clobber
