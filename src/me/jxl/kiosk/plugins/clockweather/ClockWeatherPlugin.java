@@ -49,9 +49,7 @@ public final class ClockWeatherPlugin implements KioskPlugin {
     private volatile ClockWeatherView activeView;
 
     private String weatherEntity = "";
-    private boolean showDate = true;
-    private int clockSizeSp = 44;
-    private int backgroundOpacity = 66;
+    private volatile AppearanceSettings appearanceSettings = AppearanceSettings.defaults();
     private int edgeInsetDp = 24;
 
     private volatile WeatherPresentation weather = WeatherPresentation.notConfigured();
@@ -88,10 +86,8 @@ public final class ClockWeatherPlugin implements KioskPlugin {
         }
 
         weatherEntity = nextEntity;
-        showDate = booleanSetting(settings, "showDate", true);
-        clockSizeSp = clamp(numberSetting(settings, "clockSize", 44), 32, 64);
-        backgroundOpacity = clamp(numberSetting(settings, "backgroundOpacity", 66), 25, 90);
-        edgeInsetDp = clamp(numberSetting(settings, "edgeInset", 24), 8, 72);
+        appearanceSettings = AppearanceSettings.from(settings);
+        edgeInsetDp = appearanceSettings.edgeInsetDp;
 
         if (entityChanged) {
             weather = weatherEntity.isEmpty()
@@ -217,10 +213,17 @@ public final class ClockWeatherPlugin implements KioskPlugin {
             host.showOverlay(OVERLAY_KEY, spec, new OverlayFactory() {
                 @Override
                 public View create(Context context, me.jxl.kiosk.plugins.KsTheme theme) {
-                    ClockWeatherView view = new ClockWeatherView(context);
-                    view.setDisplay(showDate, clockSizeSp, backgroundOpacity, weather);
+                    ClockWeatherView view = new ClockWeatherView(context, theme);
+                    view.setDisplay(appearanceSettings, weather);
                     activeView = view;
                     return view;
+                }
+
+                @Override
+                public void onThemeChanged(View view, me.jxl.kiosk.plugins.KsTheme theme) {
+                    if (view instanceof ClockWeatherView) {
+                        ((ClockWeatherView) view).setTheme(theme);
+                    }
                 }
 
                 @Override
@@ -253,7 +256,7 @@ public final class ClockWeatherPlugin implements KioskPlugin {
     private void refreshVisibleView() {
         ClockWeatherView view = activeView;
         if (view != null) {
-            view.setDisplay(showDate, clockSizeSp, backgroundOpacity, weather);
+            view.setDisplay(appearanceSettings, weather);
         }
     }
 
@@ -274,6 +277,112 @@ public final class ClockWeatherPlugin implements KioskPlugin {
 
     private static int clamp(int value, int minimum, int maximum) {
         return Math.max(minimum, Math.min(maximum, value));
+    }
+
+    /** Immutable display configuration, rebuilt whenever settings change. */
+    private static final class AppearanceSettings {
+        final boolean showDate;
+        final int clockSizeSp;
+        final String clockColor;
+        final String clockFontWeight;
+        final int dateSizeSp;
+        final String dateColor;
+        final String dateFontWeight;
+        final String fontFamily;
+        final int weatherIconSizeDp;
+        final String weatherIconColor;
+        final int temperatureSizeSp;
+        final String temperatureColor;
+        final String temperatureFontWeight;
+        final int conditionSizeSp;
+        final String conditionColor;
+        final String conditionFontWeight;
+        final String backgroundColor;
+        final int backgroundOpacity;
+        final int cornerRadiusDp;
+        final boolean borderEnabled;
+        final String borderColor;
+        final int borderOpacity;
+        final int borderWidthDp;
+        final String separatorStyle;
+        final String separatorColor;
+        final int separatorOpacity;
+        final int separatorThicknessDp;
+        final int separatorHeightDp;
+        final int clockWeatherSpacingDp;
+        final int horizontalPaddingDp;
+        final int verticalPaddingDp;
+        final int edgeInsetDp;
+        final int weatherIconTextSpacingDp;
+
+        private AppearanceSettings(Map<String, Object> values) {
+            showDate = booleanSetting(values, "showDate", true);
+            clockSizeSp = clamp(numberSetting(values, "clockSize", 44), 32, 64);
+            clockColor = colorSetting(values, "clockColor", "#FFFFFF");
+            clockFontWeight = choiceSetting(values, "clockFontWeight", "Light");
+            dateSizeSp = clamp(numberSetting(values, "dateSize", 13), 10, 24);
+            dateColor = colorSetting(values, "dateColor", "#E7ECEF");
+            dateFontWeight = choiceSetting(values, "dateFontWeight", "Medium");
+            fontFamily = choiceSetting(values, "fontFamily", "Kiosk Satellite");
+            weatherIconSizeDp = clamp(numberSetting(values, "weatherIconSize", 43), 24, 64);
+            weatherIconColor = colorSetting(values, "weatherIconColor", "#FFFFFF");
+            temperatureSizeSp = clamp(numberSetting(values, "temperatureSize", 35), 20, 50);
+            temperatureColor = colorSetting(values, "temperatureColor", "#FFFFFF");
+            temperatureFontWeight = choiceSetting(values, "temperatureFontWeight", "Light");
+            conditionSizeSp = clamp(numberSetting(values, "conditionSize", 12), 9, 20);
+            conditionColor = colorSetting(values, "conditionColor", "#E7ECEF");
+            conditionFontWeight = choiceSetting(values, "conditionFontWeight", "Medium");
+            backgroundColor = colorSetting(values, "backgroundColor", "#000000");
+            backgroundOpacity = clamp(numberSetting(values, "backgroundOpacity", 60), 0, 100);
+            cornerRadiusDp = clamp(numberSetting(values, "cornerRadius", 22), 0, 40);
+            borderEnabled = booleanSetting(values, "borderEnabled", false);
+            borderColor = colorSetting(values, "borderColor", "#FFFFFF");
+            borderOpacity = clamp(numberSetting(values, "borderOpacity", 20), 0, 100);
+            borderWidthDp = clamp(numberSetting(values, "borderWidth", 1), 1, 4);
+            separatorStyle = choiceSetting(values, "separatorStyle", "Subtle line");
+            separatorColor = colorSetting(values, "separatorColor", "#FFFFFF");
+            separatorOpacity = clamp(numberSetting(values, "separatorOpacity", 35), 0, 100);
+            separatorThicknessDp = clamp(numberSetting(values, "separatorThickness", 1), 1, 4);
+            separatorHeightDp = clamp(numberSetting(values, "separatorHeight", 50), 16, 72);
+            clockWeatherSpacingDp = clamp(numberSetting(values, "clockWeatherSpacing", 18), 0, 48);
+            horizontalPaddingDp = clamp(numberSetting(values, "horizontalPadding", 20), 0, 40);
+            verticalPaddingDp = clamp(numberSetting(values, "verticalPadding", 14), 0, 32);
+            edgeInsetDp = clamp(numberSetting(values, "edgeInset", 24), 8, 72);
+            weatherIconTextSpacingDp = clamp(numberSetting(values, "weatherIconTextSpacing", 12), 0, 32);
+        }
+
+        static AppearanceSettings defaults() {
+            return new AppearanceSettings(Collections.emptyMap());
+        }
+
+        static AppearanceSettings from(Map<String, Object> values) {
+            return new AppearanceSettings(values == null ? Collections.emptyMap() : values);
+        }
+    }
+
+    private static String choiceSetting(Map<String, Object> settings, String key, String fallback) {
+        Object value = settings.get(key);
+        return value instanceof String ? (String) value : fallback;
+    }
+
+    private static String colorSetting(Map<String, Object> settings, String key, String fallback) {
+        Object value = settings.get(key);
+        if (!(value instanceof String)) return fallback;
+        String color = ((String) value).trim();
+        return color.matches("#[0-9A-Fa-f]{6}") ? color.toUpperCase(Locale.ROOT) : fallback;
+    }
+
+    private static int parseHexColor(String value, int fallback) {
+        try {
+            return Color.parseColor(value);
+        } catch (RuntimeException ignored) {
+            return fallback;
+        }
+    }
+
+    private static int withOpacity(int color, int opacity) {
+        int alpha = Math.round(clamp(opacity, 0, 100) * 2.55f);
+        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
     }
 
     /** A small detached presentation model, with no Home Assistant secrets. */
@@ -375,6 +484,14 @@ public final class ClockWeatherPlugin implements KioskPlugin {
         private final TextView temperatureText;
         private final TextView conditionText;
         private final WeatherGlyph weatherGlyph;
+        private final View divider;
+        private final View weatherColumn;
+        private final LinearLayout.LayoutParams dividerParams;
+        private final LinearLayout.LayoutParams weatherColumnParams;
+        private volatile AppearanceSettings currentSettings = AppearanceSettings.defaults();
+        private volatile WeatherPresentation currentWeather = WeatherPresentation.notConfigured();
+        private volatile me.jxl.kiosk.plugins.KsTheme theme;
+
         private final Runnable clockTick = new Runnable() {
             @Override public void run() {
                 updateClock();
@@ -382,26 +499,21 @@ public final class ClockWeatherPlugin implements KioskPlugin {
             }
         };
 
-        ClockWeatherView(Context context) {
+        ClockWeatherView(Context context, me.jxl.kiosk.plugins.KsTheme theme) {
             super(context);
+            this.theme = theme;
             setOrientation(HORIZONTAL);
             setGravity(Gravity.CENTER_VERTICAL);
-            setPadding(dp(20), dp(14), dp(22), dp(14));
-            setElevation(dp(7));
             setClipToOutline(true);
+            setElevation(0f);
 
             timeText = new TextView(context);
             timeText.setSingleLine(true);
             timeText.setIncludeFontPadding(false);
-            timeText.setTextColor(Color.WHITE);
-            timeText.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
 
             dateText = new TextView(context);
             dateText.setSingleLine(true);
             dateText.setIncludeFontPadding(false);
-            dateText.setTextColor(0xFFE7ECEF);
-            dateText.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-            dateText.setTextSize(13);
 
             LinearLayout clockColumn = new LinearLayout(context);
             clockColumn.setOrientation(VERTICAL);
@@ -412,21 +524,18 @@ public final class ClockWeatherPlugin implements KioskPlugin {
             clockColumn.addView(dateText, dateParams);
             addView(clockColumn, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
-            View divider = new View(context);
-            divider.setBackgroundColor(0x55FFFFFF);
-            LayoutParams dividerParams = new LayoutParams(dp(1), dp(50));
-            dividerParams.leftMargin = dp(19);
-            dividerParams.rightMargin = dp(18);
+            divider = new View(context);
+            dividerParams = new LayoutParams(dp(1), dp(50));
             addView(divider, dividerParams);
 
-            LinearLayout weatherColumn = new LinearLayout(context);
-            weatherColumn.setOrientation(HORIZONTAL);
-            weatherColumn.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout weatherRow = new LinearLayout(context);
+            weatherRow.setOrientation(HORIZONTAL);
+            weatherRow.setGravity(Gravity.CENTER_VERTICAL);
 
             weatherGlyph = new WeatherGlyph(context);
             LayoutParams glyphParams = new LayoutParams(dp(43), dp(43));
             glyphParams.rightMargin = dp(12);
-            weatherColumn.addView(weatherGlyph, glyphParams);
+            weatherRow.addView(weatherGlyph, glyphParams);
 
             LinearLayout weatherTextColumn = new LinearLayout(context);
             weatherTextColumn.setOrientation(VERTICAL);
@@ -435,50 +544,143 @@ public final class ClockWeatherPlugin implements KioskPlugin {
             temperatureText = new TextView(context);
             temperatureText.setSingleLine(true);
             temperatureText.setIncludeFontPadding(false);
-            temperatureText.setTextColor(Color.WHITE);
-            temperatureText.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-            temperatureText.setTextSize(35);
             weatherTextColumn.addView(temperatureText,
                     new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
 
             conditionText = new TextView(context);
             conditionText.setMaxLines(1);
             conditionText.setIncludeFontPadding(false);
-            conditionText.setTextColor(0xFFE7ECEF);
-            conditionText.setTextSize(12);
-            conditionText.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             LayoutParams conditionParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
             conditionParams.topMargin = dp(4);
             weatherTextColumn.addView(conditionText, conditionParams);
 
-            weatherColumn.addView(weatherTextColumn,
+            weatherRow.addView(weatherTextColumn,
                     new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
-            addView(weatherColumn, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+            weatherColumn = weatherRow;
+            weatherColumnParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            addView(weatherRow, weatherColumnParams);
 
             updateClock();
             handler.postDelayed(clockTick, 15_000L);
         }
 
-        void setDisplay(boolean showDate, int clockSizeSp, int backgroundOpacity,
-                        WeatherPresentation weather) {
+        void setTheme(me.jxl.kiosk.plugins.KsTheme theme) {
+            this.theme = theme;
+            setDisplay(currentSettings, currentWeather);
+        }
+
+        void setDisplay(AppearanceSettings settings, WeatherPresentation weather) {
+            if (settings == null) settings = AppearanceSettings.defaults();
+            currentSettings = settings;
+            if (weather != null) currentWeather = weather;
             Runnable update = () -> {
-                timeText.setTextSize(clockSizeSp);
-                dateText.setVisibility(showDate ? VISIBLE : GONE);
-                int alpha = Math.round(backgroundOpacity * 2.55f);
+                AppearanceSettings s = currentSettings;
+                WeatherPresentation w = currentWeather;
+
+                setPadding(dp(s.horizontalPaddingDp), dp(s.verticalPaddingDp),
+                        dp(s.horizontalPaddingDp), dp(s.verticalPaddingDp));
+
+                timeText.setTextSize(s.clockSizeSp);
+                timeText.setTextColor(parseHexColor(s.clockColor, Color.WHITE));
+                timeText.setTypeface(typefaceFor(s.fontFamily, s.clockFontWeight));
+
+                dateText.setVisibility(s.showDate ? VISIBLE : GONE);
+                dateText.setTextSize(s.dateSizeSp);
+                dateText.setTextColor(parseHexColor(s.dateColor, 0xFFE7ECEF));
+                dateText.setTypeface(typefaceFor(s.fontFamily, s.dateFontWeight));
+
+                temperatureText.setTextSize(s.temperatureSizeSp);
+                temperatureText.setTextColor(parseHexColor(s.temperatureColor, Color.WHITE));
+                temperatureText.setTypeface(typefaceFor(s.fontFamily, s.temperatureFontWeight));
+
+                conditionText.setTextSize(s.conditionSizeSp);
+                conditionText.setTextColor(parseHexColor(s.conditionColor, 0xFFE7ECEF));
+                conditionText.setTypeface(typefaceFor(s.fontFamily, s.conditionFontWeight));
+
+                LayoutParams glyphParams = (LayoutParams) weatherGlyph.getLayoutParams();
+                glyphParams.width = dp(s.weatherIconSizeDp);
+                glyphParams.height = dp(s.weatherIconSizeDp);
+                glyphParams.rightMargin = dp(s.weatherIconTextSpacingDp);
+                weatherGlyph.setLayoutParams(glyphParams);
+                weatherGlyph.setTintColor(parseHexColor(s.weatherIconColor, Color.WHITE));
+
+                LayoutParams dividerLayout = (LayoutParams) divider.getLayoutParams();
+                if ("None".equals(s.separatorStyle)) {
+                    divider.setVisibility(GONE);
+                    dividerLayout.width = 0;
+                    dividerLayout.height = 0;
+                    dividerLayout.leftMargin = 0;
+                    dividerLayout.rightMargin = 0;
+                    weatherColumnParams.leftMargin = dp(s.clockWeatherSpacingDp);
+                } else {
+                    divider.setVisibility(VISIBLE);
+                    dividerLayout.width = dp(s.separatorThicknessDp);
+                    dividerLayout.height = dp(s.separatorHeightDp);
+                    dividerLayout.leftMargin = dp(s.clockWeatherSpacingDp);
+                    dividerLayout.rightMargin = dp(s.clockWeatherSpacingDp);
+                    weatherColumnParams.leftMargin = 0;
+                    int separatorColor = withOpacity(
+                            parseHexColor(s.separatorColor, Color.WHITE), s.separatorOpacity);
+                    divider.setBackgroundColor(separatorColor);
+                }
+                divider.setLayoutParams(dividerLayout);
+                weatherColumn.setLayoutParams(weatherColumnParams);
+
                 GradientDrawable background = new GradientDrawable();
-                background.setColor(Color.argb(alpha, 20, 29, 35));
-                background.setCornerRadius(dp(22));
-                background.setStroke(dp(1), 0x33FFFFFF);
+                background.setColor(withOpacity(
+                        parseHexColor(s.backgroundColor, Color.BLACK), s.backgroundOpacity));
+                background.setCornerRadius(dp(s.cornerRadiusDp));
+                if (s.borderEnabled) {
+                    background.setStroke(dp(s.borderWidthDp), withOpacity(
+                            parseHexColor(s.borderColor, Color.WHITE), s.borderOpacity));
+                } else {
+                    background.setStroke(0, Color.TRANSPARENT);
+                }
                 setBackground(background);
-                if (weather != null) {
-                    temperatureText.setText(weather.temperature);
-                    conditionText.setText(weather.condition);
-                    weatherGlyph.setKind(weather.iconKind);
+
+                if (w != null) {
+                    temperatureText.setText(w.temperature);
+                    conditionText.setText(w.condition);
+                    weatherGlyph.setKind(w.iconKind);
                 }
                 requestLayout();
             };
             if (Looper.myLooper() == Looper.getMainLooper()) update.run();
             else post(update);
+        }
+
+        private Typeface typefaceFor(String family, String weight) {
+            int numericWeight = fontWeightValue(weight);
+            if ("Kiosk Satellite".equals(family) && theme != null) {
+                try {
+                    return theme.typeface(numericWeight);
+                } catch (RuntimeException ignored) {
+                    // Fall back to Android's built-in sans-serif typeface.
+                }
+            }
+
+            String familyName;
+            if ("Serif".equals(family)) familyName = "serif";
+            else if ("Monospace".equals(family)) familyName = "monospace";
+            else if ("Sans-serif Condensed".equals(family)) familyName = "sans-serif-condensed";
+            else familyName = "sans-serif";
+
+            if ("Sans-serif".equals(family) && "Light".equals(weight)) {
+                return Typeface.create("sans-serif-light", Typeface.NORMAL);
+            }
+            if ("Sans-serif".equals(family) && "Medium".equals(weight)) {
+                return Typeface.create("sans-serif-medium", Typeface.NORMAL);
+            }
+            int style = ("Bold".equals(weight) || "Medium".equals(weight))
+                    ? Typeface.BOLD : Typeface.NORMAL;
+            return Typeface.create(familyName, style);
+        }
+
+        private static int fontWeightValue(String weight) {
+            if ("Light".equals(weight)) return 300;
+            if ("Medium".equals(weight)) return 500;
+            if ("Bold".equals(weight)) return 700;
+            return 400;
         }
 
         private void updateClock() {
@@ -521,6 +723,11 @@ public final class ClockWeatherPlugin implements KioskPlugin {
 
         void setKind(String value) {
             kind = value == null ? "cloud" : value;
+            invalidate();
+        }
+
+        void setTintColor(int color) {
+            paint.setColor(color);
             invalidate();
         }
 
