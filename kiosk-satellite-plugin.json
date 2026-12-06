@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "clock-weather-overlay",
   "name": "Clock & Weather Overlay",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.2",
   "entryClass": "me.jxl.kiosk.plugins.clockweather.ClockWeatherPlugin",
@@ -39,29 +39,352 @@
       "max": 64,
       "step": 2,
       "unit": "sp",
-      "group": "Appearance"
+      "group": "Clock"
+    },
+    {
+      "key": "clockColor",
+      "type": "color",
+      "title": "Clock text colour",
+      "default": "#FFFFFF",
+      "group": "Clock"
+    },
+    {
+      "key": "clockFontWeight",
+      "type": "select",
+      "title": "Clock font weight",
+      "default": "Light",
+      "options": [
+        "Light",
+        "Regular",
+        "Medium",
+        "Bold"
+      ],
+      "group": "Clock"
+    },
+    {
+      "key": "dateSize",
+      "type": "number",
+      "title": "Date text size",
+      "default": 13,
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "sp",
+      "group": "Clock"
+    },
+    {
+      "key": "dateColor",
+      "type": "color",
+      "title": "Date text colour",
+      "default": "#E7ECEF",
+      "group": "Clock"
+    },
+    {
+      "key": "dateFontWeight",
+      "type": "select",
+      "title": "Date font weight",
+      "default": "Medium",
+      "options": [
+        "Light",
+        "Regular",
+        "Medium",
+        "Bold"
+      ],
+      "group": "Clock"
+    },
+    {
+      "key": "fontFamily",
+      "type": "select",
+      "title": "Font family",
+      "default": "Kiosk Satellite",
+      "options": [
+        "Kiosk Satellite",
+        "Sans-serif",
+        "Sans-serif Condensed",
+        "Serif",
+        "Monospace"
+      ],
+      "group": "Typography"
+    },
+    {
+      "key": "weatherIconSize",
+      "type": "number",
+      "title": "Weather icon size",
+      "default": 43,
+      "min": 24,
+      "max": 64,
+      "step": 1,
+      "unit": "dp",
+      "group": "Weather"
+    },
+    {
+      "key": "weatherIconColor",
+      "type": "color",
+      "title": "Weather icon colour",
+      "default": "#FFFFFF",
+      "group": "Weather"
+    },
+    {
+      "key": "temperatureSize",
+      "type": "number",
+      "title": "Temperature text size",
+      "default": 35,
+      "min": 20,
+      "max": 50,
+      "step": 1,
+      "unit": "sp",
+      "group": "Weather"
+    },
+    {
+      "key": "temperatureColor",
+      "type": "color",
+      "title": "Temperature text colour",
+      "default": "#FFFFFF",
+      "group": "Weather"
+    },
+    {
+      "key": "temperatureFontWeight",
+      "type": "select",
+      "title": "Temperature font weight",
+      "default": "Light",
+      "options": [
+        "Light",
+        "Regular",
+        "Medium",
+        "Bold"
+      ],
+      "group": "Weather"
+    },
+    {
+      "key": "conditionSize",
+      "type": "number",
+      "title": "Condition text size",
+      "default": 12,
+      "min": 9,
+      "max": 20,
+      "step": 1,
+      "unit": "sp",
+      "group": "Weather"
+    },
+    {
+      "key": "conditionColor",
+      "type": "color",
+      "title": "Condition text colour",
+      "default": "#E7ECEF",
+      "group": "Weather"
+    },
+    {
+      "key": "conditionFontWeight",
+      "type": "select",
+      "title": "Condition font weight",
+      "default": "Medium",
+      "options": [
+        "Light",
+        "Regular",
+        "Medium",
+        "Bold"
+      ],
+      "group": "Weather"
+    },
+    {
+      "key": "backgroundColor",
+      "type": "color",
+      "title": "Card background colour",
+      "default": "#000000",
+      "group": "Card"
     },
     {
       "key": "backgroundOpacity",
       "type": "number",
-      "title": "Background opacity",
-      "default": 66,
-      "min": 25,
-      "max": 90,
+      "title": "Card background opacity",
+      "default": 60,
+      "min": 0,
+      "max": 100,
       "step": 1,
       "unit": "%",
-      "group": "Appearance"
+      "group": "Card"
+    },
+    {
+      "key": "cornerRadius",
+      "type": "number",
+      "title": "Card corner radius",
+      "default": 22,
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "dp",
+      "group": "Card"
+    },
+    {
+      "key": "borderEnabled",
+      "type": "boolean",
+      "title": "Show card border",
+      "default": false,
+      "group": "Card"
+    },
+    {
+      "key": "borderColor",
+      "type": "color",
+      "title": "Border colour",
+      "default": "#FFFFFF",
+      "group": "Card",
+      "visibleWhen": {
+        "key": "borderEnabled",
+        "equals": true
+      }
+    },
+    {
+      "key": "borderOpacity",
+      "type": "number",
+      "title": "Border opacity",
+      "default": 20,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "group": "Card",
+      "visibleWhen": {
+        "key": "borderEnabled",
+        "equals": true
+      }
+    },
+    {
+      "key": "borderWidth",
+      "type": "number",
+      "title": "Border thickness",
+      "default": 1,
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "dp",
+      "group": "Card",
+      "visibleWhen": {
+        "key": "borderEnabled",
+        "equals": true
+      }
+    },
+    {
+      "key": "separatorStyle",
+      "type": "select",
+      "title": "Separator style",
+      "default": "Subtle line",
+      "options": [
+        "Subtle line",
+        "Accent bar",
+        "None"
+      ],
+      "group": "Separator"
+    },
+    {
+      "key": "separatorColor",
+      "type": "color",
+      "title": "Separator colour",
+      "default": "#FFFFFF",
+      "group": "Separator",
+      "visibleWhen": {
+        "key": "separatorStyle",
+        "notEquals": "None"
+      }
+    },
+    {
+      "key": "separatorOpacity",
+      "type": "number",
+      "title": "Separator opacity",
+      "default": 35,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "group": "Separator",
+      "visibleWhen": {
+        "key": "separatorStyle",
+        "notEquals": "None"
+      }
+    },
+    {
+      "key": "separatorThickness",
+      "type": "number",
+      "title": "Separator thickness",
+      "default": 1,
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "unit": "dp",
+      "group": "Separator",
+      "visibleWhen": {
+        "key": "separatorStyle",
+        "notEquals": "None"
+      }
+    },
+    {
+      "key": "separatorHeight",
+      "type": "number",
+      "title": "Separator height",
+      "default": 50,
+      "min": 16,
+      "max": 72,
+      "step": 1,
+      "unit": "dp",
+      "group": "Separator",
+      "visibleWhen": {
+        "key": "separatorStyle",
+        "notEquals": "None"
+      }
+    },
+    {
+      "key": "clockWeatherSpacing",
+      "type": "number",
+      "title": "Clock/weather spacing",
+      "default": 18,
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "dp",
+      "group": "Layout"
+    },
+    {
+      "key": "horizontalPadding",
+      "type": "number",
+      "title": "Horizontal card padding",
+      "default": 20,
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "dp",
+      "group": "Layout"
+    },
+    {
+      "key": "verticalPadding",
+      "type": "number",
+      "title": "Vertical card padding",
+      "default": 14,
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "dp",
+      "group": "Layout"
+    },
+    {
+      "key": "weatherIconTextSpacing",
+      "type": "number",
+      "title": "Weather icon/text spacing",
+      "default": 12,
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "dp",
+      "group": "Layout"
     },
     {
       "key": "edgeInset",
       "type": "number",
-      "title": "Edge spacing",
+      "title": "Screen-edge spacing",
       "default": 24,
       "min": 8,
       "max": 72,
       "step": 2,
       "unit": "dp",
-      "group": "Appearance"
+      "group": "Layout"
     }
   ]
 }
