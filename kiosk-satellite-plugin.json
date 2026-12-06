@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "clock-weather-overlay",
+  "name": "Clock & Weather Overlay",
+  "version": "1.0.0",
+  "minAndroidSdk": 24,
+  "minAppVersion": "2026.12.2",
+  "entryClass": "me.jxl.kiosk.plugins.clockweather.ClockWeatherPlugin",
+  "description": "A Google Home-inspired clock and live Home Assistant weather card over the Kiosk Satellite screensaver.",
+  "author": "Clock & Weather Overlay contributors",
+  "license": "MIT",
+  "capabilities": [
+    "overlay",
+    "host.read"
+  ],
+  "settings": [
+    {
+      "key": "weatherEntity",
+      "type": "entity",
+      "title": "Weather entity",
+      "default": "",
+      "group": "Weather",
+      "description": "Select the Home Assistant weather entity to display."
+    },
+    {
+      "key": "showDate",
+      "type": "boolean",
+      "title": "Show date",
+      "default": true,
+      "group": "Clock"
+    },
+    {
+      "key": "clockSize",
+      "type": "number",
+      "title": "Clock text size",
+      "default": 44,
+      "min": 32,
+      "max": 64,
+      "step": 2,
+      "unit": "sp",
+      "group": "Appearance"
+    },
+    {
+      "key": "backgroundOpacity",
+      "type": "number",
+      "title": "Background opacity",
+      "default": 66,
+      "min": 25,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "group": "Appearance"
+    },
+    {
+      "key": "edgeInset",
+      "type": "number",
+      "title": "Edge spacing",
+      "default": 24,
+      "min": 8,
+      "max": 72,
+      "step": 2,
+      "unit": "dp",
+      "group": "Appearance"
+    }
+  ]
+}
