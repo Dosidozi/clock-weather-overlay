@@ -1,9 +1,0 @@
-diff --git a/src/agenda/ks/AgendaPlugin.java b/src/agenda/ks/AgendaPlugin.java
-index 35f40c2..0000000 100644
---- a/src/agenda/ks/AgendaPlugin.java
-+++ b/src/agenda/ks/AgendaPlugin.java
-@@ -188,2 +188,2 @@
--        cleared = Boolean.TRUE.equals(appearance.get("widgetsHidden")) || "blank".equals(view)
--            || Boolean.TRUE.equals(appearance.get("nowPlaying"));
-+        cleared = Boolean.TRUE.equals(appearance.get("widgetsHidden")) || "blank".equals(view)
-+            || "black".equals(view) || Boolean.TRUE.equals(appearance.get("nowPlaying"));
