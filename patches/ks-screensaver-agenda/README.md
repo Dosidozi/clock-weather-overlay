@@ -6,13 +6,16 @@ This is a one-line compatibility patch for the upstream [Screensaver Agenda](htt
 
 The Agenda plugin already subscribes to Kiosk Satellite's `screensaver.appearance` event. This patch adds the Black screensaver view to its existing `cleared` condition, causing the card to hide when the view is `black` and return when a photo or another screensaver view becomes active.
 
-## Apply to a fork
+## Recommended installation approach
+
+Keep the upstream plugin installed as a fallback, and give the fork a distinct plugin ID so Kiosk Satellite can install both copies side by side.
 
 1. Fork `jtscott/ks-screensaver-agenda` to your GitHub account.
-2. From the root of your fork, apply `AgendaPlugin.java.patch` with `git apply AgendaPlugin.java.patch` (or make the one-line change shown in the patch directly).
-3. Keep the upstream plugin ID `screensaver-agenda` and increase its manifest version for your private release.
-4. Publish the fork's own stable GitHub release using its existing Actions workflow. Install it from that fork in Kiosk Satellite after uninstalling the repository-installed upstream copy.
+2. Apply `AgendaPlugin.java.patch` from this folder to `src/agenda/ks/AgendaPlugin.java` (or make the one-line change directly).
+3. In the fork's `kiosk-satellite-plugin.json`, change the plugin ID from `screensaver-agenda` to a unique ID such as `screensaver-agenda-friz`. Change the displayed name to something recognisable, such as `Screensaver Agenda (Black-aware)`, and increment its version (for example, `2.7.5`).
+4. Publish a stable GitHub release from the fork using its existing Actions workflow. Kiosk Satellite can then install it from the fork's repository URL.
+5. Install and configure the patched copy. Once it is working, disable the original Screensaver Agenda plugin.
 
-Kiosk Satellite does not let a different repository replace an installed plugin with the same ID. Uninstalling the upstream copy removes its saved settings, so record those settings first and recreate them after installing the fork.
+Using a distinct ID avoids Kiosk Satellite's same-ID repository replacement restriction. It also means the original plugin and its saved settings remain installed as a rollback. The fork is treated as a separate plugin, so configure its calendars and appearance settings separately; the original configuration remains untouched.
 
-This is a patch to the existing plugin, not a replacement implementation. Keep the upstream author's licence and attribution when distributing a fork.
+This is a small compatibility fork of the existing plugin, not a replacement implementation. Retain the upstream author's licence and attribution when distributing it.
