@@ -3,11 +3,11 @@
   "apiVersion": 1,
   "id": "clock-weather-overlay",
   "name": "Clock & Weather Overlay",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.2",
   "entryClass": "me.jxl.kiosk.plugins.clockweather.ClockWeatherPlugin",
-  "description": "A Google Home-inspired clock and live Home Assistant weather card over the Kiosk Satellite screensaver.",
+  "description": "A Google Home-inspired clock and live Home Assistant weather overlay for Kiosk Satellite, hidden automatically on the Black screensaver.",
   "author": "Clock & Weather Overlay contributors",
   "license": "MIT",
   "capabilities": [

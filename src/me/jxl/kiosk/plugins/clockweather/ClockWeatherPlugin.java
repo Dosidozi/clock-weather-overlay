@@ -47,6 +47,9 @@ public final class ClockWeatherPlugin implements KioskPlugin {
     private volatile boolean screensaverQueryPending;
     private volatile boolean overlayUnavailable;
     private volatile ClockWeatherView activeView;
+    private volatile boolean screensaverActive;
+    private volatile boolean screensaverAppearanceKnown;
+    private volatile String screensaverView;
 
     private String weatherEntity = "";
     private volatile AppearanceSettings appearanceSettings = AppearanceSettings.defaults();
@@ -59,6 +62,8 @@ public final class ClockWeatherPlugin implements KioskPlugin {
         this.host = host;
         running = true;
         configure(settings);
+        subscribeScreensaverEvents(host);
+        readScreensaverAppearance(host);
 
         scheduler = Executors.newSingleThreadScheduledExecutor(task -> {
             Thread thread = new Thread(task, "clock-weather-overlay");
@@ -119,6 +124,19 @@ public final class ClockWeatherPlugin implements KioskPlugin {
 
     @Override
     public void onEvent(String event, Map<String, Object> payload) {
+        if ("ks.screensaver.state".equals(event)) {
+            screensaverActive = Boolean.TRUE.equals(payload.get("active"));
+            syncOverlayVisibility();
+            return;
+        }
+        if ("ks.screensaver.appearance".equals(event)) {
+            Object view = payload.get("view");
+            screensaverView = view instanceof String ? (String) view : null;
+            screensaverAppearanceKnown = true;
+            syncOverlayVisibility();
+            return;
+        }
+
         String expected = "ks.ha.entity." + weatherEntity;
         if (!weatherEntity.isEmpty() && expected.equals(event)) {
             weather = WeatherPresentation.fromSnapshot(payload);
@@ -179,16 +197,56 @@ public final class ClockWeatherPlugin implements KioskPlugin {
                     // Keep the current overlay state during transient errors.
                     return;
                 }
-                boolean active = (Boolean) data;
-                if (active && !overlayShown) {
-                    showOverlay();
-                } else if (!active && overlayShown) {
-                    hideOverlay();
-                }
+                screensaverActive = (Boolean) data;
+                syncOverlayVisibility();
             });
         } catch (RuntimeException error) {
             screensaverQueryPending = false;
             if (running) currentHost.status("Screensaver state check failed: " + error.getMessage(), true);
+        }
+    }
+
+    private void subscribeScreensaverEvents(PluginHost pluginHost) {
+        try {
+            pluginHost.subscribe("screensaver.state");
+        } catch (RuntimeException error) {
+            pluginHost.status("Could not subscribe to screensaver state: " + error.getMessage(), true);
+        }
+        try {
+            pluginHost.subscribe("screensaver.appearance");
+        } catch (RuntimeException error) {
+            pluginHost.status("Could not subscribe to screensaver appearance: " + error.getMessage(), true);
+        }
+    }
+
+    private void readScreensaverAppearance(PluginHost pluginHost) {
+        try {
+            pluginHost.executeCommand("getScreensaverAppearance", Collections.emptyMap(), (ok, data, error) -> {
+                if (!running) return;
+                if (ok && data instanceof Map) {
+                    Object view = ((Map<?, ?>) data).get("view");
+                    screensaverView = view instanceof String ? (String) view : null;
+                    screensaverAppearanceKnown = true;
+                    syncOverlayVisibility();
+                } else {
+                    pluginHost.status("Could not read screensaver appearance: " + error, true);
+                }
+            });
+        } catch (RuntimeException error) {
+            pluginHost.status("Could not read screensaver appearance: " + error.getMessage(), true);
+        }
+    }
+
+    private synchronized void syncOverlayVisibility() {
+        // Black is used as a touch-responsive substitute for turning the panel off.
+        // Keep both clock and weather out of that view so it is genuinely black.
+        boolean shouldShow = screensaverActive
+                && screensaverAppearanceKnown
+                && !"black".equals(screensaverView);
+        if (shouldShow && !overlayShown) {
+            showOverlay();
+        } else if (!shouldShow && overlayShown) {
+            hideOverlay();
         }
     }
 
