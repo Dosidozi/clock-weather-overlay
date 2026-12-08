@@ -1,6 +1,6 @@
 # Clock & Weather Overlay for Kiosk Satellite
 
-A compact, Google Home-inspired clock and live Home Assistant weather card, drawn as a transparent native overlay over Kiosk Satellite's existing screensavers.
+A compact, Google Home-inspired clock and live Home Assistant weather card, drawn as a transparent native overlay over Kiosk Satellite's existing screensavers. It automatically hides while the Black screensaver is active.
 
 Designed to work alongside Shared Album Screensaver, Screensaver Agenda and other screensaver providers. It does not replace or control those plugins.
 
@@ -14,6 +14,7 @@ Designed to work alongside Shared Album Screensaver, Screensaver Agenda and othe
 - Independent appearance controls for the card, clock, date, weather, separator and layout.
 - Kiosk Satellite Rubik typeface available as the default, plus built-in Android font families.
 - Visual-only overlay: touches pass through to the screensaver below.
+- Automatically hides during the Black screensaver and returns when another screensaver view starts.
 - Uses Kiosk Satellite's existing Home Assistant connection. No URL, access token or password is stored by the plugin.
 
 ## Requirements
