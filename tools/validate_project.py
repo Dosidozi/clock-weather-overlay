@@ -46,6 +46,7 @@ def main() -> None:
         "implements KioskPlugin", "isScreensaverActive", "getHaEntityState",
         "host.subscribe(\"ha.entity.\" + weatherEntity)", "touchable(false)",
         "OverlaySpec.BOTTOM_LEFT", "onTop(true)",
+        "nowPlaying = Boolean.TRUE.equals(appearance.get(\"nowPlaying\"))", "&& !nowPlaying",
     ):
         if token not in source:
             fail(f"Expected implementation marker missing: {token}")
