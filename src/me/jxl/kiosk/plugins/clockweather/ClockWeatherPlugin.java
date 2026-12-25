@@ -49,6 +49,8 @@ public final class ClockWeatherPlugin implements KioskPlugin {
     private volatile ClockWeatherView activeView;
     private volatile boolean screensaverActive;
     private volatile boolean screensaverAppearanceKnown;
+    private volatile boolean nowPlaying;
+    private volatile int screensaverAppearanceRevision;
     private volatile String screensaverView;
 
     private String weatherEntity = "";
@@ -130,9 +132,8 @@ public final class ClockWeatherPlugin implements KioskPlugin {
             return;
         }
         if ("ks.screensaver.appearance".equals(event)) {
-            Object view = payload.get("view");
-            screensaverView = view instanceof String ? (String) view : null;
-            screensaverAppearanceKnown = true;
+            screensaverAppearanceRevision++;
+            updateScreensaverAppearance(payload);
             syncOverlayVisibility();
             return;
         }
@@ -220,13 +221,13 @@ public final class ClockWeatherPlugin implements KioskPlugin {
     }
 
     private void readScreensaverAppearance(PluginHost pluginHost) {
+        // Subscribe before reading. Ignore this snapshot if a newer appearance event arrives first.
+        final int seen = screensaverAppearanceRevision;
         try {
             pluginHost.executeCommand("getScreensaverAppearance", Collections.emptyMap(), (ok, data, error) -> {
-                if (!running) return;
+                if (!running || seen != screensaverAppearanceRevision) return;
                 if (ok && data instanceof Map) {
-                    Object view = ((Map<?, ?>) data).get("view");
-                    screensaverView = view instanceof String ? (String) view : null;
-                    screensaverAppearanceKnown = true;
+                    updateScreensaverAppearance((Map<?, ?>) data);
                     syncOverlayVisibility();
                 } else {
                     pluginHost.status("Could not read screensaver appearance: " + error, true);
@@ -237,12 +238,20 @@ public final class ClockWeatherPlugin implements KioskPlugin {
         }
     }
 
+    private void updateScreensaverAppearance(Map<?, ?> appearance) {
+        Object view = appearance.get("view");
+        screensaverView = view instanceof String ? (String) view : null;
+        // Older hosts leave this field out; it is false unless the host confirms Now Playing is visible.
+        nowPlaying = Boolean.TRUE.equals(appearance.get("nowPlaying"));
+        screensaverAppearanceKnown = true;
+    }
+
     private synchronized void syncOverlayVisibility() {
-        // Black is used as a touch-responsive substitute for turning the panel off.
-        // Keep both clock and weather out of that view so it is genuinely black.
+        // Keep the overlay out of the Black screensaver and the Now Playing player.
         boolean shouldShow = screensaverActive
                 && screensaverAppearanceKnown
-                && !"black".equals(screensaverView);
+                && !"black".equals(screensaverView)
+                && !nowPlaying;
         if (shouldShow && !overlayShown) {
             showOverlay();
         } else if (!shouldShow && overlayShown) {
